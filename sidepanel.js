@@ -1,17 +1,18 @@
 'use strict';
 const $ = id => document.getElementById(id);
 async function load() {
-  const c = await chrome.storage.local.get(['dashboardUrl', 'workerKey', 'githubRepo', 'enabled', 'status', 'statusAt']);
+  const c = await chrome.storage.local.get(['dashboardUrl', 'workerKey', 'githubRepo', 'enabled', 'modelPreference', 'status', 'statusAt']);
   $('dashboardUrl').value = c.dashboardUrl || 'https://seo.pakwebzone.com';
   $('workerKey').value = c.workerKey || '';
   $('githubRepo').value = c.githubRepo || 'hafeezbaigmughal/audit-bridge-extension';
   $('enabled').checked = !!c.enabled;
+  if (c.modelPreference) $('modelPreference').value = c.modelPreference.join(',');
   $('status').textContent = 'Status: ' + (c.status || 'not configured') + (c.statusAt ? ' (' + c.statusAt + ')' : '');
 }
 $('save').addEventListener('click', async () => {
   await chrome.storage.local.set({ dashboardUrl: $('dashboardUrl').value.trim(),
     workerKey: $('workerKey').value.trim(), githubRepo: $('githubRepo').value.trim(),
-    enabled: $('enabled').checked });
+    enabled: $('enabled').checked, modelPreference: $('modelPreference').value.split(',') });
   $('status').textContent = 'Saved. Polling…';
   await chrome.runtime.sendMessage({ type: 'POLL_NOW' }).catch(() => {});
   setTimeout(load, 1500);

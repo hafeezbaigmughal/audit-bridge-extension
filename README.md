@@ -28,3 +28,7 @@ Settings (dashboard URL, worker key) live in `chrome.storage` and survive reload
 ## Repository layout / releases
 Source files are at repo root. Icons are stored as `icons/icon*.png.b64` (base64 text); decode to `icons/icon*.png` when packaging (the release zip already contains the PNGs).
 To publish a release: bump `version` in `manifest.json`, zip the extension folder as `audit-bridge-extension-v<version>.zip`, then GitHub → Releases → Draft a new release → tag `v<version>` → attach the zip → Publish. The repo must be **public** for the side-panel **Check for update** (unauthenticated GitHub API) and zip download to work without login; the code contains no secrets (worker key is entered in the side panel only).
+
+## v4.1.0
+- Task mode fix: extension auto-selects and verifies Gemini **Task** mode before inserting the prompt (restored from the original extension); if Task mode cannot be verified it fails closed and never audits in Chat mode.
+- Model selection only counts the model button itself (Neon → Orca → Carbon), prompt-send is verified, side panel shows audit mode + model preference fallback.

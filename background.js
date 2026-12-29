@@ -1,5 +1,5 @@
 'use strict';
-/* Audit Bridge Worker v4 — dashboard-driven Gemini auditor.
+/* Audit Bridge Worker v4.1 — dashboard-driven Gemini auditor.
    Rubric/prompt comes WITH each job from the SEO Dashboard (editable
    there per website type); this extension holds no site-specific prompt.
    Flow: poll claim (30s) -> open Gemini tab -> content script selects
@@ -50,7 +50,7 @@ async function runJob(job, claimToken) {
     });
     await new Promise(r => setTimeout(r, 2500));
     const result = await chrome.tabs.sendMessage(tab.id, {
-      type: 'AUDIT_RUN', prompt: job.prompt, modelPreference: job.modelPreference || ['Neon', 'Orca', 'Carbon'],
+      type: 'AUDIT_RUN', prompt: job.prompt, modelPreference: job.modelPreference || (await cfg()).modelPreference || ['Neon', 'Orca', 'Carbon'],
     });
     if (!result || !result.ok) throw new Error((result && result.error) || 'Gemini content script did not respond. Is Gemini logged in?');
     const report = validateReport(result.report, job);
