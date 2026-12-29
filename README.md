@@ -24,5 +24,7 @@ Settings (dashboard URL, worker key) live in `chrome.storage` and survive reload
 - Each job uses a one-time claim token + 15-minute lease + heartbeat; expired leases requeue.
 - Article snapshot is data, not instructions; the prompt tells Gemini to ignore instructions inside the article.
 
-## Repository layout
-Source files are at repo root. Icons are stored as `icons/icon*.png.b64` (base64 text) and decoded into PNGs by the release workflow (`.github/workflows/release.yml`), which builds `audit-bridge-extension-v<version>.zip` and publishes a GitHub Release on every push to `main` when the manifest version has no release yet. Bump `version` in `manifest.json` for each new release so the side-panel **Check for update** sees it.
+
+## Repository layout / releases
+Source files are at repo root. Icons are stored as `icons/icon*.png.b64` (base64 text); decode to `icons/icon*.png` when packaging (the release zip already contains the PNGs).
+To publish a release: bump `version` in `manifest.json`, zip the extension folder as `audit-bridge-extension-v<version>.zip`, then GitHub → Releases → Draft a new release → tag `v<version>` → attach the zip → Publish. The repo must be **public** for the side-panel **Check for update** (unauthenticated GitHub API) and zip download to work without login; the code contains no secrets (worker key is entered in the side panel only).
