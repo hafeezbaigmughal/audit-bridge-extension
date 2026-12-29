@@ -1,0 +1,70 @@
+name: Publish extension zip
+
+on:
+  push:
+    tags:
+      - "v*"
+  release:
+    types: [published]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Release tag (for example v4.1.0). Leave empty to use the manifest version."
+        required: false
+        type: string
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release-${{ inputs.tag || github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out the release ref
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.tag || github.ref }}
+
+      - name: Determine tag and verify manifest version
+        id: meta
+        env:
+          INPUT_TAG: ${{ inputs.tag }}
+        run: |
+          set -euo pipefail
+          MANIFEST_VERSION="$(jq -r .version manifest.json)"
+          TAG="${INPUT_TAG:-$GITHUB_REF_NAME}"
+          if [ "$GITHUB_EVENT_NAME" = "workflow_dispatch" ] && [ -z "$INPUT_TAG" ]; then
+            TAG="v$MANIFEST_VERSION"
+          fi
+          VERSION="${TAG#v}"
+          if [ "$VERSION" != "$MANIFEST_VERSION" ]; then
+            echo "Tag $TAG does not match manifest version $MANIFEST_VERSION" >&2
+            exit 1
+          fi
+          echo "tag=$TAG" >> "$GITHUB_OUTPUT"
+          echo "zip=audit-bridge-extension-$TAG.zip" >> "$GITHUB_OUTPUT"
+
+      - name: Build extension zip
+        env:
+          ZIP_NAME: ${{ steps.meta.outputs.zip }}
+        run: |
+          set -euo pipefail
+          zip -r "$ZIP_NAME" manifest.json background.js content-gemini.js sidepanel.html sidepanel.js icons README.md
+          unzip -l "$ZIP_NAME"
+
+      - name: Publish release with zip asset
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ steps.meta.outputs.tag }}
+          ZIP_NAME: ${{ steps.meta.outputs.zip }}
+        run: |
+          set -euo pipefail
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" "$ZIP_NAME" --clobber
+          else
+            gh release create "$TAG" "$ZIP_NAME" --title "Audit Bridge $TAG" --generate-notes --target "$GITHUB_SHA"
+          fi
