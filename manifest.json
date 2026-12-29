@@ -1,0 +1,43 @@
+{
+  "action": {
+    "default_title": "Audit Bridge Worker"
+  },
+  "background": {
+    "service_worker": "background.js"
+  },
+  "content_scripts": [
+    {
+      "js": [
+        "content-gemini.js"
+      ],
+      "matches": [
+        "https://gemini.google.com/*"
+      ],
+      "run_at": "document_idle"
+    }
+  ],
+  "description": "Gemini audit worker for PakWebZone SEO Dashboard Content Audit module. Polls dashboard, audits snapshot in Gemini, returns JSON report.",
+  "host_permissions": [
+    "https://seo.pakwebzone.com/*",
+    "https://gemini.google.com/*",
+    "https://api.github.com/*"
+  ],
+  "manifest_version": 3,
+  "name": "Audit Bridge Worker",
+  "permissions": [
+    "storage",
+    "alarms",
+    "tabs",
+    "scripting",
+    "sidePanel"
+  ],
+  "side_panel": {
+    "default_path": "sidepanel.html"
+  },
+  "version": "4.0.0",
+  "icons": {
+    "16": "icons/icon16.png",
+    "48": "icons/icon48.png",
+    "128": "icons/icon128.png"
+  }
+}
