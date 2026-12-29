@@ -9,7 +9,7 @@ on:
   workflow_dispatch:
     inputs:
       tag:
-        description: "Release tag (for example v4.1.0). Leave empty to use the manifest version."
+        description: "Release tag to create/publish from this branch (for example v4.1.0). Leave empty to use the manifest version."
         required: false
         type: string
 
@@ -24,10 +24,10 @@ jobs:
   publish:
     runs-on: ubuntu-latest
     steps:
+      # Default checkout: the pushed/published tag, or the selected branch
+      # for a manual run (so a not-yet-created tag can be created here).
       - name: Check out the release ref
         uses: actions/checkout@v4
-        with:
-          ref: ${{ inputs.tag || github.ref }}
 
       - name: Determine tag and verify manifest version
         id: meta
