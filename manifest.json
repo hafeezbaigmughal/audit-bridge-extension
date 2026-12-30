@@ -34,7 +34,7 @@
   "side_panel": {
     "default_path": "sidepanel.html"
   },
-  "version": "4.1.0",
+  "version": "4.2.0",
   "icons": {
     "16": "icons/icon16.png",
     "48": "icons/icon48.png",

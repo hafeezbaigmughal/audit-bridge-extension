@@ -40,7 +40,7 @@ async function runJob(job, claimToken) {
   const heartbeat = setInterval(() => { api('/api/audit-worker/heartbeat', { jobId: job.id }, claimToken).catch(() => {}); }, 60000);
   try {
     await setStatus('auditing: ' + job.title + ' (round ' + job.round + ')', { lastJob: job.id });
-    const tab = await chrome.tabs.create({ url: 'https://gemini.google.com/app', active: false });
+    const tab = await chrome.tabs.create({ url: 'https://gemini.google.com/app', active: true });
     await new Promise(resolve => {
       const listener = (tabId, info) => {
         if (tabId === tab.id && info.status === 'complete') { chrome.tabs.onUpdated.removeListener(listener); resolve(); }
